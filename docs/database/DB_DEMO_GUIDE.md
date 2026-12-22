@@ -85,22 +85,20 @@ ORDER BY accuracy_at_0_60 DESC;
 
 ## 6. Exact PowerShell Commands to Run Tomorrow
 
-Open PowerShell in `C:\Users\abijith\Desktop\samsung prism\AgentLens_Abijith_Module` and run:
+Open PowerShell in the `AgentLens/` repository root and run:
 
 ```powershell
-$PY = "C:\Users\abijith\AppData\Local\Python\bin\python.exe"
-
 # Step 1: Verify Collector YAML and create database/agentlens.db
-& $PY -m src.storage.database_setup
+python -m src.storage.database_setup
 
 # Step 2: Run all 6 analytical SQL queries and save CSVs to outputs/results/
-& $PY -m database.queries.database_queries
+python -m database.queries.database_queries
 
 # Step 3: Export to database/parquet/, read back, verify counts, and print sample rows
-& $PY -m src.storage.parquet_export
+python -m src.storage.parquet_export
 
 # Step 4: Run verification tests
-& $PY -m pytest tests/test_database_module.py -v
+python -m pytest tests/test_database_module.py -v
 ```
 
 ### Expected Outputs
