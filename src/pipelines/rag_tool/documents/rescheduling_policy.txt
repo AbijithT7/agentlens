@@ -1,0 +1,4 @@
+Flight Rescheduling Policy:
+- Economy Flex tickets can be rescheduled up to 24 hours before departure with zero change fee; fare difference may apply.
+- Economy Saver tickets incur a INR 1,500 rescheduling fee plus any fare difference.
+- Rescheduling is permitted up to 2 times per booking.

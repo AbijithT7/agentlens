@@ -1,0 +1,6 @@
+model_name,provider,model_id,parameter_count,free_tier_status
+Gemini 3.8 Flash,Google,gemini-3.8-flash,Not publicly disclosed,Google AI Studio Free Tier (1M ctx)
+Gemini 3.5 Flash-Lite,Google,gemini-3.5-flash-lite,Not publicly disclosed,Google AI Studio Free Tier (1M ctx)
+GPT-OSS 20B,Groq,openai/gpt-oss-20b,20B total (3.6B active MoE),Groq Free Plan (10 RPM / 100 RPD)
+GPT-OSS 120B,Groq,openai/gpt-oss-120b,120B total (5.1B active MoE),Groq Free Plan (10 RPM / 100 RPD)
+Qwen 3.8 27B,Groq,qwen/qwen3.8-27b,~27B (~27.36B dense VLM),Groq Free Plan (10 RPM / 100 RPD)

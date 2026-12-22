@@ -1,0 +1,6 @@
+model_name,model_id,scored_records,null_score_failures,avg_predicted_relevance_score,ground_truth_relevant_rate
+GPT-OSS 120B,openai/gpt-oss-120b,82,18,0.5389,0.5366
+Gemini 3.8 Flash,gemini-3.8-flash,82,18,0.5314,0.5366
+Qwen 3.8 27B,qwen/qwen3.8-27b,82,18,0.4973,0.5366
+GPT-OSS 20B,openai/gpt-oss-20b,82,18,0.4913,0.5366
+Gemini 3.5 Flash-Lite,gemini-3.5-flash-lite,82,18,0.4903,0.5366

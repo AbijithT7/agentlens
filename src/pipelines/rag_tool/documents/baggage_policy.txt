@@ -1,0 +1,3 @@
+Baggage Policy:
+- Domestic flights include 15 kg check-in baggage and 7 kg cabin baggage.
+- Excess baggage is charged at INR 500 per kg at the airport counter.

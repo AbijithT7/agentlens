@@ -1,0 +1,26 @@
+=== OTel Collector Config Summary ===
+Receivers: ['grpc', 'http']
+Processors: ['memory_limiter', 'batch']
+Exporters: ['file']
+
+=== Query 1: Recorded Mock ReAct Traces (from DuckDB react_spans) ===
+query_id           scenario  span_count  measured_root_ms  error_spans
+ SAM-001            success           4             3.845          0.0
+ SAM-002 retry_then_succeed           5            18.865          1.0
+ SAM-003     invalid_params           3             1.298          2.0
+ SAM-004            timeout           3            52.377          2.0
+
+=== Query 2: Synthetic Evaluation Summary by Model (from DuckDB eval_records) ===
+           model_name              model_id  total_records  valid_retrievals  avg_sim_latency_ms
+         GPT-OSS 120B   openai/gpt-oss-120b            100              82.0              202.06
+          GPT-OSS 20B    openai/gpt-oss-20b            100              82.0              175.19
+Gemini 3.5 Flash-Lite gemini-3.5-flash-lite            100              82.0              188.57
+     Gemini 3.8 Flash      gemini-3.8-flash            100              82.0              238.90
+         Qwen 3.8 27B      qwen/qwen3.8-27b            100              82.0              208.23
+
+=== Query 3: Scenario Latency Directly from Parquet (read_parquet) ===
+          scenario  records  avg_sim_latency_ms
+    invalid_params       45               65.48
+           success      350              170.59
+retry_then_succeed       60              299.94
+           timeout       45              458.81

@@ -1,0 +1,9 @@
+dataset,scenario,total_rows,success_count,failure_count
+samsung_eval (records),invalid_params,45,0.0,45.0
+samsung_eval (records),retry_then_succeed,60,60.0,0.0
+samsung_eval (records),success,350,350.0,0.0
+samsung_eval (records),timeout,45,0.0,45.0
+samsung_traces (spans),invalid_params,3,1.0,2.0
+samsung_traces (spans),retry_then_succeed,5,4.0,1.0
+samsung_traces (spans),success,4,4.0,0.0
+samsung_traces (spans),timeout,3,1.0,2.0

@@ -1,0 +1,6 @@
+model_name,model_id,threshold,n_valid_retrievals,tp,tn,fp,fn,correct_predictions,retrieval_accuracy,precision,recall,f1_score
+Gemini 3.8 Flash,gemini-3.8-flash,0.6,82,36,35,3,8,71,0.8659,0.9231,0.8182,0.8675
+Gemini 3.5 Flash-Lite,gemini-3.5-flash-lite,0.6,82,28,38,0,16,66,0.8049,1.0,0.6364,0.7778
+GPT-OSS 20B,openai/gpt-oss-20b,0.6,82,21,34,4,23,55,0.6707,0.84,0.4773,0.6087
+GPT-OSS 120B,openai/gpt-oss-120b,0.6,82,35,36,2,9,71,0.8659,0.9459,0.7955,0.8642
+Qwen 3.8 27B,qwen/qwen3.8-27b,0.6,82,24,37,1,20,61,0.7439,0.96,0.5455,0.6957

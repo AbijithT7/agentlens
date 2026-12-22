@@ -1,0 +1,94 @@
+{
+  "ecosystem": "Samsung",
+  "data_origin": "mock_react_input_catalog",
+  "devices": {
+    "SM-S938B": {
+      "device_id": "SM-S938B",
+      "product": "Galaxy S25 Ultra",
+      "serial": "R58X901234A",
+      "warranty_status": "ACTIVE",
+      "samsung_care_plus": "YES (Screen repair covered with standard Care+ service fee)",
+      "smartthings_hub": "Connected"
+    },
+    "SM-R960": {
+      "device_id": "SM-R960",
+      "product": "Galaxy Watch 7",
+      "serial": "RF8W409812B",
+      "warranty_status": "ACTIVE",
+      "samsung_care_plus": "NO",
+      "smartthings_hub": "Connected"
+    },
+    "QN65S90D": {
+      "device_id": "QN65S90D",
+      "product": "Samsung 65-inch OLED S90D TV",
+      "serial": "09TV881234Z",
+      "warranty_status": "EXPIRED",
+      "samsung_care_plus": "YES",
+      "smartthings_hub": "Offline"
+    }
+  },
+  "support_documents": [
+    {
+      "doc_id": "DOC-CARE-01",
+      "topic": "warranty_and_care_plus",
+      "title": "Samsung Care+ Accidental Screen Damage Policy",
+      "description": "Samsung Care+ covers accidental screen cracks on Galaxy S25 Ultra with a nominal service fee and same-day authorized service center repair."
+    },
+    {
+      "doc_id": "DOC-ST-02",
+      "topic": "smartthings_connectivity",
+      "title": "SmartThings Offline TV & Hub Reconnection Guide",
+      "description": "Power-cycle the Samsung OLED TV for 30 seconds, verify 2.4/5 GHz Wi-Fi connectivity, and re-bind the device inside the SmartThings mobile app."
+    },
+    {
+      "doc_id": "DOC-WAR-03",
+      "topic": "warranty_lookup",
+      "title": "Standard 1-Year Samsung Device Manufacturer Warranty",
+      "description": "Verify warranty coverage using the valid model code (e.g., SM-S938B or SM-R960) and serial number; standard warranty excludes physical screen damage."
+    },
+    {
+      "doc_id": "DOC-TRD-04",
+      "topic": "trade_in_service",
+      "title": "Samsung Trade-In Valuation & Eligibility Rules",
+      "description": "Galaxy Watch and Galaxy smartphone trade-in estimates depend on screen condition, battery health, and valid serial verification."
+    }
+  ],
+  "queries": [
+    {
+      "query_id": "SAM-001",
+      "category": "warranty_and_care_plus",
+      "device_id": "SM-S938B",
+      "query": "My Galaxy S25 Ultra screen cracked. Is it covered under Samsung Care+?",
+      "expected_doc_id": "DOC-CARE-01",
+      "scenario": "success",
+      "mock_final_answer": "Yes. Your Galaxy S25 Ultra (SM-S938B) has active Samsung Care+, so cracked screen repair is covered with the standard Care+ service fee."
+    },
+    {
+      "query_id": "SAM-002",
+      "category": "smartthings_connectivity",
+      "device_id": "QN65S90D",
+      "query": "My Samsung OLED TV shows offline in SmartThings. How do I reconnect it?",
+      "expected_doc_id": "DOC-ST-02",
+      "scenario": "retry_then_succeed",
+      "mock_final_answer": "Your 65-inch OLED S90D TV (QN65S90D) shows Offline in SmartThings. Please power-cycle the TV and re-link Wi-Fi in the SmartThings app."
+    },
+    {
+      "query_id": "SAM-003",
+      "category": "warranty_lookup",
+      "device_id": "INVALID-ID",
+      "query": "Check warranty status for my Galaxy Watch.",
+      "expected_doc_id": "DOC-WAR-03",
+      "scenario": "invalid_params",
+      "mock_final_answer": "Error: Invalid device ID format."
+    },
+    {
+      "query_id": "SAM-004",
+      "category": "trade_in_service",
+      "device_id": "SM-R960",
+      "query": "What is the trade-in value for my Galaxy Watch 7?",
+      "expected_doc_id": "DOC-TRD-04",
+      "scenario": "timeout",
+      "mock_final_answer": "Error: Device lookup timed out."
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+trace_id,query_id,scenario,span_count,measured_trace_ms
+74e14db20b44474b878b7557b23ba057,SAM-001,success,4,3.845
+c570dfd26a1e404f8b1c4bf36007205d,SAM-002,retry_then_succeed,5,18.865
+323e54f4f665405baad3c0f10f8d6e1a,SAM-003,invalid_params,3,1.298
+7910c9be65b444cfb95b059dc194557a,SAM-004,timeout,3,52.377

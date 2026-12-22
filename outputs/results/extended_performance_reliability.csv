@@ -1,0 +1,9 @@
+dataset_source,group_name,records,avg_latency_ms,p50_latency_ms,p95_latency_ms,success_rate_pct,retry_rate_pct,error_rate_pct
+synthetic_eval,Gemini 3.8 Flash,100,238.9,201.51,543.27,82.0,12.0,18.0
+synthetic_eval,Gemini 3.5 Flash-Lite,100,188.57,163.81,398.59,82.0,12.0,18.0
+synthetic_eval,GPT-OSS 20B,100,175.19,144.8,411.12,82.0,12.0,18.0
+synthetic_eval,GPT-OSS 120B,100,202.06,185.66,400.79,82.0,12.0,18.0
+synthetic_eval,Qwen 3.8 27B,100,208.23,182.81,449.93,82.0,12.0,18.0
+synthetic_eval_all,ALL 5 CONFIGS (N=500),500,202.59,176.4,433.11,82.0,12.0,18.0
+recorded_mock_react_traces,Mock ReAct Root Runs (N=4),4,19.096,11.355,47.35,50.0,25.0,50.0
+recorded_mock_react_tool_spans,Mock ReAct Tool Attempts (N=5),5,13.703,0.621,43.959,40.0,20.0,60.0

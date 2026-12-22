@@ -1,0 +1,5 @@
+scenario,synthetic_eval_count,avg_simulated_eval_ms,mock_trace_count,avg_measured_mock_ms
+invalid_params,45,65.48,1,1.298
+success,350,170.59,1,3.845
+retry_then_succeed,60,299.94,1,18.865
+timeout,45,458.81,1,52.377

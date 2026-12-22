@@ -1,0 +1,320 @@
+[
+  {
+    "trace_id": "74e14db20b44474b878b7557b23ba057",
+    "span_id": "033f9a9efb754ad3",
+    "parent_span_id": null,
+    "name": "chain",
+    "kind": "agent",
+    "start_time": 84791.9975113,
+    "end_time": 84792.0013559,
+    "duration_ms": 3.845,
+    "status": "OK",
+    "attributes": {
+      "langchain.run_id": "01a27fdd-ec1a-703e-90c6-da01247339e7"
+    },
+    "error_type": null,
+    "error_message": null,
+    "query_id": "SAM-001",
+    "scenario": "success",
+    "data_origin": "recorded_mock_react_trace"
+  },
+  {
+    "trace_id": "74e14db20b44474b878b7557b23ba057",
+    "span_id": "1b85749d9b164038",
+    "parent_span_id": "033f9a9efb754ad3",
+    "name": "DeterministicMockChatModel",
+    "kind": "llm",
+    "start_time": 84791.9984646,
+    "end_time": 84792.0001015,
+    "duration_ms": 1.637,
+    "status": "OK",
+    "attributes": {
+      "llm.message_batches": 1,
+      "llm.model": "DeterministicMockChatModel",
+      "langchain.run_id": "01a27fdd-ec1b-7065-a5e1-2b424a034f24",
+      "langchain.parent_run_id": "01a27fdd-ec1a-703e-90c6-da01247339e7"
+    },
+    "error_type": null,
+    "error_message": null,
+    "query_id": "SAM-001",
+    "scenario": "success",
+    "data_origin": "recorded_mock_react_trace"
+  },
+  {
+    "trace_id": "74e14db20b44474b878b7557b23ba057",
+    "span_id": "a6517551e22f48c2",
+    "parent_span_id": "033f9a9efb754ad3",
+    "name": "lookup_samsung_device",
+    "kind": "tool",
+    "start_time": 84792.0005075,
+    "end_time": 84792.0009519,
+    "duration_ms": 0.444,
+    "status": "OK",
+    "attributes": {
+      "tool.name": "lookup_samsung_device",
+      "tool.attempt": 1,
+      "langchain.run_id": "01a27fdd-ec1d-77bd-b2ca-57fb8b7bb356",
+      "langchain.parent_run_id": "01a27fdd-ec1a-703e-90c6-da01247339e7"
+    },
+    "error_type": null,
+    "error_message": null,
+    "query_id": "SAM-001",
+    "scenario": "success",
+    "data_origin": "recorded_mock_react_trace"
+  },
+  {
+    "trace_id": "74e14db20b44474b878b7557b23ba057",
+    "span_id": "019ce0f0be724ad4",
+    "parent_span_id": "033f9a9efb754ad3",
+    "name": "DeterministicMockChatModel",
+    "kind": "llm",
+    "start_time": 84792.0011704,
+    "end_time": 84792.0013066,
+    "duration_ms": 0.136,
+    "status": "OK",
+    "attributes": {
+      "llm.message_batches": 1,
+      "llm.model": "DeterministicMockChatModel",
+      "langchain.run_id": "01a27fdd-ec1e-73fd-bf2f-3d62d2eb90e5",
+      "langchain.parent_run_id": "01a27fdd-ec1a-703e-90c6-da01247339e7"
+    },
+    "error_type": null,
+    "error_message": null,
+    "query_id": "SAM-001",
+    "scenario": "success",
+    "data_origin": "recorded_mock_react_trace"
+  },
+  {
+    "trace_id": "c570dfd26a1e404f8b1c4bf36007205d",
+    "span_id": "df4af9b5f28048fb",
+    "parent_span_id": null,
+    "name": "chain",
+    "kind": "agent",
+    "start_time": 84792.0017638,
+    "end_time": 84792.0206286,
+    "duration_ms": 18.865,
+    "status": "OK",
+    "attributes": {
+      "langchain.run_id": "01a27fdd-ec1f-703c-9cb9-392870e98957"
+    },
+    "error_type": null,
+    "error_message": null,
+    "query_id": "SAM-002",
+    "scenario": "retry_then_succeed",
+    "data_origin": "recorded_mock_react_trace"
+  },
+  {
+    "trace_id": "c570dfd26a1e404f8b1c4bf36007205d",
+    "span_id": "2c37906fab314e1b",
+    "parent_span_id": "df4af9b5f28048fb",
+    "name": "DeterministicMockChatModel",
+    "kind": "llm",
+    "start_time": 84792.0026136,
+    "end_time": 84792.0027917,
+    "duration_ms": 0.178,
+    "status": "OK",
+    "attributes": {
+      "llm.message_batches": 1,
+      "llm.model": "DeterministicMockChatModel",
+      "langchain.run_id": "01a27fdd-ec1f-703c-9cb9-3929904c77a2",
+      "langchain.parent_run_id": "01a27fdd-ec1f-703c-9cb9-392870e98957"
+    },
+    "error_type": null,
+    "error_message": null,
+    "query_id": "SAM-002",
+    "scenario": "retry_then_succeed",
+    "data_origin": "recorded_mock_react_trace"
+  },
+  {
+    "trace_id": "c570dfd26a1e404f8b1c4bf36007205d",
+    "span_id": "f661b57d9a4c4aff",
+    "parent_span_id": "df4af9b5f28048fb",
+    "name": "lookup_samsung_device",
+    "kind": "tool",
+    "start_time": 84792.0030406,
+    "end_time": 84792.019224,
+    "duration_ms": 16.183,
+    "status": "ERROR",
+    "attributes": {
+      "tool.name": "lookup_samsung_device",
+      "tool.attempt": 1,
+      "langchain.run_id": "01a27fdd-ec20-7487-8266-b6d487e97044",
+      "langchain.parent_run_id": "01a27fdd-ec1f-703c-9cb9-392870e98957"
+    },
+    "error_type": "RuntimeError",
+    "error_message": "Transient SmartThings lookup error on attempt 1 (retryable).",
+    "query_id": "SAM-002",
+    "scenario": "retry_then_succeed",
+    "data_origin": "recorded_mock_react_trace"
+  },
+  {
+    "trace_id": "c570dfd26a1e404f8b1c4bf36007205d",
+    "span_id": "05537ca654db47ba",
+    "parent_span_id": "df4af9b5f28048fb",
+    "name": "lookup_samsung_device",
+    "kind": "tool",
+    "start_time": 84792.0195476,
+    "end_time": 84792.0201681,
+    "duration_ms": 0.621,
+    "status": "OK",
+    "attributes": {
+      "tool.name": "lookup_samsung_device",
+      "tool.attempt": 2,
+      "langchain.run_id": "01a27fdd-ec30-74c3-b400-a14c39c2fea0",
+      "langchain.parent_run_id": "01a27fdd-ec1f-703c-9cb9-392870e98957"
+    },
+    "error_type": null,
+    "error_message": null,
+    "query_id": "SAM-002",
+    "scenario": "retry_then_succeed",
+    "data_origin": "recorded_mock_react_trace"
+  },
+  {
+    "trace_id": "c570dfd26a1e404f8b1c4bf36007205d",
+    "span_id": "cbabf7beedfa4f39",
+    "parent_span_id": "df4af9b5f28048fb",
+    "name": "DeterministicMockChatModel",
+    "kind": "llm",
+    "start_time": 84792.0204322,
+    "end_time": 84792.0205865,
+    "duration_ms": 0.154,
+    "status": "OK",
+    "attributes": {
+      "llm.message_batches": 1,
+      "llm.model": "DeterministicMockChatModel",
+      "langchain.run_id": "01a27fdd-ec31-7728-b0a1-813c56ccec19",
+      "langchain.parent_run_id": "01a27fdd-ec1f-703c-9cb9-392870e98957"
+    },
+    "error_type": null,
+    "error_message": null,
+    "query_id": "SAM-002",
+    "scenario": "retry_then_succeed",
+    "data_origin": "recorded_mock_react_trace"
+  },
+  {
+    "trace_id": "323e54f4f665405baad3c0f10f8d6e1a",
+    "span_id": "3f344c688ef04e72",
+    "parent_span_id": null,
+    "name": "chain",
+    "kind": "agent",
+    "start_time": 84792.0210468,
+    "end_time": 84792.0223444,
+    "duration_ms": 1.298,
+    "status": "ERROR",
+    "attributes": {
+      "langchain.run_id": "01a27fdd-ec32-70da-9eb1-ddd8ef899d11"
+    },
+    "error_type": "ValueError",
+    "error_message": "Invalid Samsung device_id 'INVALID-ID': expected model code such as SM-S938B.",
+    "query_id": "SAM-003",
+    "scenario": "invalid_params",
+    "data_origin": "recorded_mock_react_trace"
+  },
+  {
+    "trace_id": "323e54f4f665405baad3c0f10f8d6e1a",
+    "span_id": "efba131a96c541ed",
+    "parent_span_id": "3f344c688ef04e72",
+    "name": "DeterministicMockChatModel",
+    "kind": "llm",
+    "start_time": 84792.0216338,
+    "end_time": 84792.0217925,
+    "duration_ms": 0.159,
+    "status": "OK",
+    "attributes": {
+      "llm.message_batches": 1,
+      "llm.model": "DeterministicMockChatModel",
+      "langchain.run_id": "01a27fdd-ec32-70da-9eb1-ddd997fb9510",
+      "langchain.parent_run_id": "01a27fdd-ec32-70da-9eb1-ddd8ef899d11"
+    },
+    "error_type": null,
+    "error_message": null,
+    "query_id": "SAM-003",
+    "scenario": "invalid_params",
+    "data_origin": "recorded_mock_react_trace"
+  },
+  {
+    "trace_id": "323e54f4f665405baad3c0f10f8d6e1a",
+    "span_id": "43b0ba82b79c41ae",
+    "parent_span_id": "3f344c688ef04e72",
+    "name": "lookup_samsung_device",
+    "kind": "tool",
+    "start_time": 84792.0219475,
+    "end_time": 84792.0223139,
+    "duration_ms": 0.366,
+    "status": "ERROR",
+    "attributes": {
+      "tool.name": "lookup_samsung_device",
+      "tool.attempt": 1,
+      "langchain.run_id": "01a27fdd-ec33-714a-b03b-6cc1afcc98a5",
+      "langchain.parent_run_id": "01a27fdd-ec32-70da-9eb1-ddd8ef899d11"
+    },
+    "error_type": "ValueError",
+    "error_message": "Invalid Samsung device_id 'INVALID-ID': expected model code such as SM-S938B.",
+    "query_id": "SAM-003",
+    "scenario": "invalid_params",
+    "data_origin": "recorded_mock_react_trace"
+  },
+  {
+    "trace_id": "7910c9be65b444cfb95b059dc194557a",
+    "span_id": "dfa4318b57bb4ff9",
+    "parent_span_id": null,
+    "name": "chain",
+    "kind": "agent",
+    "start_time": 84792.0226834,
+    "end_time": 84792.0750601,
+    "duration_ms": 52.377,
+    "status": "ERROR",
+    "attributes": {
+      "langchain.run_id": "01a27fdd-ec33-714a-b03b-6cc2d7b704ba"
+    },
+    "error_type": "TimeoutError",
+    "error_message": "Samsung Care+ device service timed out while looking up 'SM-R960'.",
+    "query_id": "SAM-004",
+    "scenario": "timeout",
+    "data_origin": "recorded_mock_react_trace"
+  },
+  {
+    "trace_id": "7910c9be65b444cfb95b059dc194557a",
+    "span_id": "075a1b37d56e404b",
+    "parent_span_id": "dfa4318b57bb4ff9",
+    "name": "DeterministicMockChatModel",
+    "kind": "llm",
+    "start_time": 84792.0231836,
+    "end_time": 84792.0238694,
+    "duration_ms": 0.686,
+    "status": "OK",
+    "attributes": {
+      "llm.message_batches": 1,
+      "llm.model": "DeterministicMockChatModel",
+      "langchain.run_id": "01a27fdd-ec34-75fc-b84b-3f361659d9ac",
+      "langchain.parent_run_id": "01a27fdd-ec33-714a-b03b-6cc2d7b704ba"
+    },
+    "error_type": null,
+    "error_message": null,
+    "query_id": "SAM-004",
+    "scenario": "timeout",
+    "data_origin": "recorded_mock_react_trace"
+  },
+  {
+    "trace_id": "7910c9be65b444cfb95b059dc194557a",
+    "span_id": "e8728f83b982441a",
+    "parent_span_id": "dfa4318b57bb4ff9",
+    "name": "lookup_samsung_device",
+    "kind": "tool",
+    "start_time": 84792.0240579,
+    "end_time": 84792.0749606,
+    "duration_ms": 50.903,
+    "status": "ERROR",
+    "attributes": {
+      "tool.name": "lookup_samsung_device",
+      "tool.attempt": 1,
+      "langchain.run_id": "01a27fdd-ec35-7538-97f0-89a0f58e276e",
+      "langchain.parent_run_id": "01a27fdd-ec33-714a-b03b-6cc2d7b704ba"
+    },
+    "error_type": "TimeoutError",
+    "error_message": "Samsung Care+ device service timed out while looking up 'SM-R960'.",
+    "query_id": "SAM-004",
+    "scenario": "timeout",
+    "data_origin": "recorded_mock_react_trace"
+  }
+]
