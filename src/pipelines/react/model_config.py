@@ -87,6 +87,10 @@ def get_chat_model(
         )
 
     if resolved_provider == "gemini":
+        if not (os.getenv("GOOGLE_API_KEY") or "").strip():
+            raise ValueError(
+                "GOOGLE_API_KEY is not configured. Set it in .env or environment variables."
+            )
         from langchain_google_genai import ChatGoogleGenerativeAI
 
         return ChatGoogleGenerativeAI(
@@ -95,6 +99,10 @@ def get_chat_model(
         )
 
     if resolved_provider == "groq":
+        if not (os.getenv("GROQ_API_KEY") or "").strip():
+            raise ValueError(
+                "GROQ_API_KEY is not configured. Set it in .env or environment variables."
+            )
         from langchain_groq import ChatGroq
 
         return ChatGroq(

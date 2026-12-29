@@ -100,6 +100,8 @@ class AgentLensCallbackHandler(BaseCallbackHandler):
         )
         if run_key == self._root_run_id:
             self.sdk.end_trace(trace_id=trace_id, status=status, error=error)
+            if hasattr(self.sdk, "resolve_trace_id"):
+                self.last_trace_id = self.sdk.resolve_trace_id(trace_id)
             self._root_run_id = None
 
     @staticmethod
@@ -119,6 +121,30 @@ class AgentLensCallbackHandler(BaseCallbackHandler):
         ser_id = serialized.get("id")
         if isinstance(ser_id, list) and ser_id:
             return str(ser_id[-1])
+        return None
+
+    @staticmethod
+    def _extract_provider_name(
+        serialized: Dict[str, Any], kwargs: Dict[str, Any], model_name: Optional[str]
+    ) -> Optional[str]:
+        ser_id = serialized.get("id")
+        joined = " ".join(str(x).lower() for x in ser_id) if isinstance(ser_id, list) else ""
+        if "google" in joined or "gemini" in joined:
+            return "gemini"
+        if "groq" in joined:
+            return "groq"
+        if "ollama" in joined:
+            return "ollama"
+        if "mock" in joined:
+            return "mock"
+        if model_name:
+            lower = model_name.lower()
+            if "gemini" in lower:
+                return "gemini"
+            if "qwen" in lower or "gpt-oss" in lower or "llama" in lower:
+                return "groq"
+            if "mock" in lower:
+                return "mock"
         return None
 
     @staticmethod
@@ -217,10 +243,14 @@ class AgentLensCallbackHandler(BaseCallbackHandler):
         **kwargs: Any,
     ) -> None:
         model_name = self._extract_model_name(serialized or {}, kwargs)
+        provider_name = self._extract_provider_name(serialized or {}, kwargs, model_name)
         attrs: Dict[str, Any] = {"llm.prompt_count": len(prompts)}
         if model_name:
             attrs["llm.model"] = model_name
+            attrs["agentlens.model.name"] = model_name
             self._run_models[str(run_id)] = model_name
+        if provider_name:
+            attrs["agentlens.model.provider"] = provider_name
         self._start_span_for_run(
             run_id, parent_run_id, model_name or "llm_call", "llm", attrs
         )
@@ -235,10 +265,14 @@ class AgentLensCallbackHandler(BaseCallbackHandler):
         **kwargs: Any,
     ) -> None:
         model_name = self._extract_model_name(serialized or {}, kwargs)
+        provider_name = self._extract_provider_name(serialized or {}, kwargs, model_name)
         attrs: Dict[str, Any] = {"llm.message_batches": len(messages)}
         if model_name:
             attrs["llm.model"] = model_name
+            attrs["agentlens.model.name"] = model_name
             self._run_models[str(run_id)] = model_name
+        if provider_name:
+            attrs["agentlens.model.provider"] = provider_name
         self._start_span_for_run(
             run_id, parent_run_id, model_name or "chat_model_call", "llm", attrs
         )
@@ -252,6 +286,10 @@ class AgentLensCallbackHandler(BaseCallbackHandler):
         **kwargs: Any,
     ) -> None:
         attrs: Dict[str, Any] = dict(self._extract_token_usage(response))
+        if "llm.input_tokens" in attrs:
+            attrs["agentlens.tokens.input"] = attrs["llm.input_tokens"]
+        if "llm.output_tokens" in attrs:
+            attrs["agentlens.tokens.output"] = attrs["llm.output_tokens"]
         model_name = self._run_models.pop(str(run_id), None)
         if (
             model_name
@@ -259,11 +297,18 @@ class AgentLensCallbackHandler(BaseCallbackHandler):
             and "llm.output_tokens" in attrs
         ):
             try:
-                from agentlens.pricing import compute_llm_cost_usd
+                try:
+                    from agentlens.pricing import compute_llm_cost_usd, has_known_pricing
+                except ImportError:
+                    from src.sdk.agentlens.pricing import (
+                        compute_llm_cost_usd,
+                        has_known_pricing,
+                    )
 
-                attrs["agentlens.cost.usd"] = compute_llm_cost_usd(
-                    model_name, attrs["llm.input_tokens"], attrs["llm.output_tokens"]
-                )
+                if has_known_pricing(model_name):
+                    attrs["agentlens.cost.usd"] = compute_llm_cost_usd(
+                        model_name, attrs["llm.input_tokens"], attrs["llm.output_tokens"]
+                    )
             except Exception:
                 pass
         self._end_span_for_run(run_id, status="OK", attributes=attrs)

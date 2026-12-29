@@ -11,8 +11,18 @@ MODEL_PRICING_PER_1M: Dict[str, Tuple[float, float]] = {
     "claude-haiku-4-5": (0.80, 4.00),
     "gemini-2.5-pro": (1.25, 10.00),
     "gemini-2.5-flash": (0.15, 0.60),
+    "gemini-3.8-flash": (0.75, 3.75),
+    "gemini-3.5-flash-lite": (0.30, 2.50),
+    "openai/gpt-oss-20b": (0.17, 0.36),
+    "openai/gpt-oss-120b": (0.33, 0.71),
+    "qwen/qwen3.8-27b": (0.80, 4.00),
     "llama-3.3-70b": (0.59, 0.79),
 }
+
+
+def has_known_pricing(model: str) -> bool:
+    """Return True if verified pricing exists for the given model identifier."""
+    return model.lower() in MODEL_PRICING_PER_1M
 
 
 def compute_llm_cost_usd(model: str, input_tokens: int, output_tokens: int) -> float:

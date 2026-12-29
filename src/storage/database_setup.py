@@ -16,10 +16,8 @@ from typing import Any, Dict, List
 
 import duckdb
 import pandas as pd
-import yaml
 
-
-from src.collector.collector_config import DEFAULT_COLLECTOR_YAML, verify_collector_config  # noqa: F401
+from src.collector.collector_config import verify_collector_config
 
 MODULE_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = MODULE_DIR.parents[1]
@@ -27,9 +25,6 @@ PROJECT_ROOT = MODULE_DIR.parents[1]
 DEFAULT_DB_PATH = PROJECT_ROOT / "database" / "agentlens.db"
 DEFAULT_TRACES_JSON = PROJECT_ROOT / "data" / "traces" / "samsung_traces.json"
 DEFAULT_EVAL_CSV = PROJECT_ROOT / "data" / "synthetic" / "samsung_eval_dataset.csv"
-
-
-# `verify_collector_config` is imported from `src.collector.collector_config`
 
 
 def load_samsung_traces(json_path: Path = DEFAULT_TRACES_JSON) -> pd.DataFrame:

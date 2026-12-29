@@ -1,7 +1,7 @@
 """Generate Samsung customer-support dataset and recorded mock ReAct traces.
 
-Reuses Prashant's `AgentLensCallbackHandler`, `InMemorySDKAdapter`, and
-`DeterministicMockChatModel` with the Samsung `lookup_samsung_device` tool wrapper.
+Uses `AgentLensCallbackHandler`, `InMemorySDKAdapter`, and
+`DeterministicMockChatModel` with `lookup_samsung_device`.
 
 Produces:
 1. `data/traces/samsung_dataset.json`

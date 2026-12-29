@@ -62,7 +62,8 @@ def test_llm_cost_attribute_recorded_on_usage_metadata() -> None:
     assert len(llm_spans) == 1
     assert llm_spans[0].attributes["llm.input_tokens"] == 1000
     assert llm_spans[0].attributes["llm.output_tokens"] == 500
-    assert "agentlens.cost.usd" in llm_spans[0].attributes
+    # Mock / unknown models must NOT invent pricing
+    assert "agentlens.cost.usd" not in llm_spans[0].attributes
 
 
 def test_otel_sdk_adapter_writes_to_sqlite(tmp_path: Path) -> None:

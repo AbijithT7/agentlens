@@ -1,6 +1,6 @@
 """Ingest AgentLens flat JSON or OpenTelemetry Collector JSON into DuckDB + Parquet."""
 from __future__ import annotations
-import argparse, json, re
+import argparse, json
 from pathlib import Path
 from typing import Any, Iterable
 import duckdb

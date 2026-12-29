@@ -1,6 +1,6 @@
 """Core AgentLens analytical queries."""
 from __future__ import annotations
-import argparse, json
+import argparse
 from pathlib import Path
 import duckdb
 

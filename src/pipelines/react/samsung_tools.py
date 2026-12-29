@@ -1,7 +1,7 @@
-"""Samsung customer-support tool wrapper for the ReAct demonstration.
+"""Samsung customer-support tools for the ReAct demonstration.
 
-Provides `lookup_samsung_device` without breaking Prashant's existing
-`lookup_booking` airline tool or unit tests.
+Provides `lookup_samsung_device` and `retrieve_samsung_policy` alongside
+the airline booking tools.
 """
 
 from __future__ import annotations

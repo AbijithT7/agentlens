@@ -3,8 +3,6 @@
 from __future__ import annotations
 
 from pathlib import Path
-import duckdb
-import pandas as pd
 
 from database.queries.database_queries import run_all_queries
 from src.storage.database_setup import create_database, verify_collector_config

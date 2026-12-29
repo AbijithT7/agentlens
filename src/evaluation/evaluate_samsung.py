@@ -1,6 +1,6 @@
 """AgentLens Evaluation Engine (4 Core Metrics & 4 Graphs).
 
-Reads DuckDB (`outputs/database/agentlens_samsung.duckdb`), computes:
+Reads DuckDB (`database/agentlens.db`), computes:
 1. ROC curve + ROC-AUC across the 5 simulated configurations (valid retrievals only)
 2. Precision-Recall curve + Average Precision across the 5 simulated configurations
 3. Relevance classification accuracy at threshold = 0.60 (`predicted_score >= 0.60`)
@@ -24,10 +24,7 @@ import pandas as pd
 from sklearn.metrics import (
     average_precision_score,
     confusion_matrix,
-    f1_score,
     precision_recall_curve,
-    precision_score,
-    recall_score,
     roc_auc_score,
     roc_curve,
 )

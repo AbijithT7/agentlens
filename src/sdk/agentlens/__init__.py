@@ -1,7 +1,5 @@
 """AgentLens SDK: OpenTelemetry-compatible observability for multimodal agentic pipelines."""
 
-from typing import Optional
-
 from opentelemetry import trace
 from opentelemetry.sdk.resources import Resource
 from opentelemetry.sdk.trace import TracerProvider
@@ -24,7 +22,12 @@ from agentlens.decorators import (
     trace_tool,
     trace_tts,
 )
-from agentlens.exporters import AgentLensConsoleExporter, SQLiteSpanExporter, create_otlp_exporter
+from agentlens.exporters import (
+    AgentLensConsoleExporter,
+    DuckDBSpanExporter,
+    SQLiteSpanExporter,
+    create_otlp_exporter,
+)
 from agentlens.schema import Attrs, SpanKind
 
 
@@ -33,6 +36,12 @@ def _resolve_exporter(exporter: str | SpanExporter) -> SpanExporter:
         return exporter
     if exporter == "console":
         return AgentLensConsoleExporter()
+    if exporter.startswith("duckdb:///"):
+        return DuckDBSpanExporter(db_path=exporter.removeprefix("duckdb:///"))
+    if exporter.startswith("duckdb://"):
+        return DuckDBSpanExporter(db_path=exporter.removeprefix("duckdb://"))
+    if exporter.endswith(".duckdb"):
+        return DuckDBSpanExporter(db_path=exporter)
     if exporter.startswith("sqlite:///"):
         return SQLiteSpanExporter(db_path=exporter.removeprefix("sqlite:///"))
     if exporter.startswith("sqlite://"):
@@ -76,6 +85,7 @@ __all__ = [
     "Attrs",
     "SpanKind",
     "AgentLensConsoleExporter",
+    "DuckDBSpanExporter",
     "SQLiteSpanExporter",
     "get_run_id",
     "get_session_id",

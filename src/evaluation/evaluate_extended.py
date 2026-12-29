@@ -12,7 +12,6 @@ import json
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
-import duckdb
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt

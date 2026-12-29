@@ -23,6 +23,10 @@ env/
 # Environment & secrets
 .env
 .env.*
+!.env.example
+
+# Logs
+*.log
 
 # IDE / OS
 .vscode/
@@ -31,5 +35,12 @@ env/
 Thumbs.db
 Desktop.ini
 
+# Runtime live trace DuckDB (re-created on startup)
+database/agentlens_traces.duckdb*
+
 # Local archive (legacy Review 2 data, old PPTXs & nested git backup)
 archive/
+
+# Node / React frontend build artifacts
+node_modules/
+src/dashboard/frontend-react/dist/

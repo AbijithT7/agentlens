@@ -1,10 +1,7 @@
 """SDK adapter boundary for AgentLens.
 
-This module defines the interface (`AgentLensSDKProtocol`) expected from Sumit's
-AgentLens SDK core, along with a temporary `InMemorySDKAdapter` test double.
-
-Once Sumit's SDK is available, replace `InMemorySDKAdapter` with a thin wrapper
-implementing `AgentLensSDKProtocol` without modifying `langchain_handler.py`.
+Defines `AgentLensSDKProtocol`, `InMemorySDKAdapter` for unit testing, and
+`OTelSDKAdapter` for exporting LangChain spans through the AgentLens OTel SDK.
 """
 
 from __future__ import annotations
@@ -185,7 +182,7 @@ class OTelSDKAdapter:
         if str(sdk_root) not in sys.path:
             sys.path.insert(0, str(sdk_root))
 
-        from agentlens import AgentLens, Attrs, SpanKind
+        from agentlens import AgentLens, Attrs, SpanKind, get_run_id, get_session_id
 
         resolved_exporter = exporter or f"sqlite:///{_DEFAULT_DB_PATH}"
 
@@ -194,10 +191,14 @@ class OTelSDKAdapter:
         self._StatusCode = StatusCode
         self._Attrs = Attrs
         self._SpanKind = SpanKind
+        self._get_run_id = get_run_id
+        self._get_session_id = get_session_id
         self._sdk = AgentLens(service_name=service_name, exporter=resolved_exporter)
         self._tracer = self._sdk.provider.get_tracer("agentlens.langchain")
         self._active_spans: Dict[str, Any] = {}
         self._span_starts: Dict[str, float] = {}
+        self._trace_runs: Dict[str, str] = {}
+        self._otel_trace_ids: Dict[str, str] = {}
 
     def _map_kind(self, kind: str) -> str:
         mapping = {
@@ -212,7 +213,12 @@ class OTelSDKAdapter:
     def start_trace(
         self, name: str, attributes: Optional[Dict[str, Any]] = None
     ) -> str:
-        return uuid.uuid4().hex
+        trace_id = uuid.uuid4().hex
+        active_run = self._get_run_id()
+        self._trace_runs[trace_id] = (
+            active_run if active_run != "default-run" else f"{name}-{trace_id[:8]}"
+        )
+        return trace_id
 
     def start_span(
         self,
@@ -228,15 +234,22 @@ class OTelSDKAdapter:
 
         span = self._tracer.start_span(name=name, context=ctx)
         span.set_attribute(self._Attrs.SPAN_KIND, self._map_kind(kind))
-        span.set_attribute(self._Attrs.RUN_ID, trace_id)
+        span.set_attribute(self._Attrs.RUN_ID, self._trace_runs.get(trace_id, trace_id))
+        span.set_attribute(self._Attrs.SESSION_ID, self._get_session_id())
         for k, v in (attributes or {}).items():
             if isinstance(v, (str, int, float, bool)):
                 span.set_attribute(k, v)
 
         span_id = format(span.get_span_context().span_id, "016x")
+        otel_trace_id = format(span.get_span_context().trace_id, "032x")
+        self._otel_trace_ids.setdefault(trace_id, otel_trace_id)
         self._active_spans[span_id] = span
         self._span_starts[span_id] = time.perf_counter()
         return span_id
+
+    def resolve_trace_id(self, trace_id: str) -> str:
+        """Return the exported OpenTelemetry 32-hex trace_id for a local trace handle."""
+        return self._otel_trace_ids.get(trace_id, trace_id)
 
     def end_span(
         self,

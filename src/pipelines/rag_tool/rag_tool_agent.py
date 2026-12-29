@@ -24,11 +24,11 @@ from src.pipelines.react.instrumentation.sdk_adapter import InMemorySDKAdapter
 from src.pipelines.react.model_config import get_chat_model
 from src.pipelines.react.tools import lookup_booking
 
-DOCUMENTS_DIR = Path(__file__).parent / "documents"
+DOCUMENTS_DIR = Path(__file__).resolve().parents[3] / "data" / "documents"
 
 
 class LocalPolicyRetriever(BaseRetriever):
-    """Lightweight keyword-based retriever over local airline policy documents."""
+    """TF-IDF character n-gram retriever over local policy documents."""
 
     documents_dir: Path = DOCUMENTS_DIR
     top_k: int = 2

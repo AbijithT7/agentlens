@@ -1,9 +1,8 @@
 from __future__ import annotations
 import argparse, json
-from pathlib import Path
 import duckdb
 from .ingest import ingest
-from .queries import run_query, export_reports
+from .queries import export_reports
 from .evaluation import rule_based_score, ks_drift, proportion_drift
 
 p=argparse.ArgumentParser(description="AgentLens storage and evaluation CLI")
