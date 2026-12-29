@@ -43,6 +43,21 @@
           <span class="btn-dot"></span> Run Instrumented Pipeline
         </button>
       </div>
+
+      <div class="demo-runner" style="margin-top: 8px; flex-wrap: wrap;">
+        <input id="custom-prompt-input" type="text" placeholder="Type a custom prompt (e.g., Check booking BK101)..." style="flex: 1; min-width: 260px; padding: 6px 10px; border-radius: 6px; border: 1px solid #334155; background: #0f172a; color: #f8fafc;" />
+        <select id="custom-pipeline-select" aria-label="Custom pipeline">
+          <option value="rag">RAG + Tool</option>
+          <option value="react">ReAct</option>
+        </select>
+        <select id="custom-provider-select" aria-label="Custom provider">
+          <option value="mock">Mock (Offline)</option>
+          <option value="gemini">Gemini 3.5</option>
+          <option value="groq">Groq Qwen</option>
+        </select>
+        <button id="run-custom-btn" class="btn-primary">Run Custom Prompt</button>
+      </div>
+      <div id="custom-prompt-output" style="margin-top: 6px; font-size: 12px; color: #cbd5e1;"></div>
     </div>
   </header>
 

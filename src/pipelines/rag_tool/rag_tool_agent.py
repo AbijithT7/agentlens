@@ -36,13 +36,39 @@ class LocalPolicyRetriever(BaseRetriever):
 
     def _load_documents(self) -> List[Document]:
         docs: List[Document] = []
-        for path in sorted(self.documents_dir.glob("*.txt")):
-            docs.append(
-                Document(
-                    page_content=path.read_text(encoding="utf-8").strip(),
-                    metadata={"id": path.stem, "source": str(path.name)},
+        paths = sorted(
+            list(self.documents_dir.glob("*.txt"))
+            + list(self.documents_dir.glob("*.md"))
+        )
+        chunk_size = 400
+        overlap = 50
+        for path in paths:
+            text = path.read_text(encoding="utf-8").strip()
+            if not text:
+                continue
+            if len(text) <= chunk_size:
+                docs.append(
+                    Document(
+                        page_content=text,
+                        metadata={"id": path.stem, "source": str(path.name)},
+                    )
                 )
-            )
+            else:
+                start = 0
+                idx = 0
+                while start < len(text):
+                    chunk = text[start : start + chunk_size]
+                    docs.append(
+                        Document(
+                            page_content=chunk,
+                            metadata={
+                                "id": f"{path.stem}#chunk_{idx}",
+                                "source": str(path.name),
+                            },
+                        )
+                    )
+                    start += chunk_size - overlap
+                    idx += 1
         return docs
 
     def _get_relevant_documents(
@@ -57,12 +83,18 @@ class LocalPolicyRetriever(BaseRetriever):
                 d.metadata["score"] = 0.05
             return chosen
 
-        query_terms = {t.lower().strip("?.,!") for t in query.split() if len(t) > 2}
+        from sklearn.feature_extraction.text import TfidfVectorizer
+        from sklearn.metrics.pairwise import cosine_similarity
+
+        corpus = [doc.page_content for doc in docs] + [query]
+        matrix = TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5)).fit_transform(
+            corpus
+        )
+        sims = cosine_similarity(matrix[-1:], matrix[:-1]).flatten()
+
         scored: List[tuple[float, Document]] = []
-        for doc in docs:
-            text_terms = set(doc.page_content.lower().split())
-            overlap = len(query_terms & text_terms)
-            score = round(overlap / max(len(query_terms), 1), 3)
+        for doc, sim in zip(docs, sims):
+            score = round(float(sim), 4)
             doc.metadata["score"] = score
             scored.append((score, doc))
 
@@ -98,6 +130,7 @@ def run_rag_tool_pipeline(
     model: Optional[BaseChatModel] = None,
     callbacks: Optional[List[BaseCallbackHandler]] = None,
     irrelevant_retrieval: bool = False,
+    docs_dir: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Run the RAG + Tool airline support pipeline."""
     llm = model or get_chat_model(
@@ -106,7 +139,10 @@ def run_rag_tool_pipeline(
     if hasattr(llm, "bind_tools") and llm._llm_type != "deterministic-mock-chat":
         llm = llm.bind_tools([lookup_booking])
 
-    retriever = LocalPolicyRetriever(irrelevant_mode=irrelevant_retrieval)
+    retriever = LocalPolicyRetriever(
+        documents_dir=Path(docs_dir) if docs_dir else DOCUMENTS_DIR,
+        irrelevant_mode=irrelevant_retrieval,
+    )
 
     def _rag_step(state: Dict[str, Any], config: RunnableConfig) -> Dict[str, Any]:
         docs = retriever.invoke(state["query"], config=config)
@@ -155,16 +191,54 @@ def run_rag_tool_pipeline(
 
 
 if __name__ == "__main__":
-    sdk = InMemorySDKAdapter()
-    handler = AgentLensCallbackHandler(sdk=sdk, trace_name="rag_tool_airline_support")
-    result = run_rag_tool_pipeline(
-        query=(
+    import argparse
+    from src.pipelines.react.instrumentation.sdk_adapter import OTelSDKAdapter
+
+    parser = argparse.ArgumentParser(description="Run AgentLens RAG + Tool Pipeline")
+    parser.add_argument("--provider", default="mock", help="mock | gemini | groq | ollama")
+    parser.add_argument("--model", default=None, help="Model name (e.g. gemini-3.5-flash-lite)")
+    parser.add_argument(
+        "--irrelevant-retrieval",
+        action="store_true",
+        help="Trigger deterministic irrelevant retrieval failure scenario",
+    )
+    parser.add_argument(
+        "--export-db",
+        action="store_true",
+        help="Export spans to the dashboard SQLite database",
+    )
+    parser.add_argument(
+        "--docs-dir",
+        default=None,
+        help="Optional folder of .txt/.md files for dynamic RAG retrieval",
+    )
+    parser.add_argument(
+        "--query",
+        default=(
             "I want to reschedule my flight from Chennai to Delhi. "
             "Can you check my booking BK101 and tell me the rescheduling policy?"
         ),
+    )
+    args = parser.parse_args()
+
+    sdk = OTelSDKAdapter() if args.export_db else InMemorySDKAdapter()
+    handler = AgentLensCallbackHandler(sdk=sdk, trace_name=f"rag_tool_{args.provider}")
+    llm = (
+        get_chat_model(provider="mock", mock_responses=default_rag_mock_responses())
+        if args.provider == "mock"
+        else get_chat_model(provider=args.provider, model_name=args.model)
+    )
+    result = run_rag_tool_pipeline(
+        query=args.query,
+        model=llm,
         callbacks=[handler],
+        irrelevant_retrieval=args.irrelevant_retrieval,
+        docs_dir=args.docs_dir,
     )
     print("Response:", result["response"])
     print("Retrieved Docs:", result["retrieved_docs"])
-    print("\nCaptured Spans:")
-    print(sdk.export_json(handler.last_trace_id))
+    if not args.export_db:
+        print("\nCaptured Spans:")
+        print(sdk.export_json(handler.last_trace_id))
+    else:
+        print("Exported trace to dashboard SQLite database")

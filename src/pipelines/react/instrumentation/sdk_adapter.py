@@ -10,10 +10,16 @@ implementing `AgentLensSDKProtocol` without modifying `langchain_handler.py`.
 from __future__ import annotations
 
 import json
+import sys
 import time
 import uuid
 from dataclasses import asdict, dataclass, field
+from pathlib import Path
 from typing import Any, Dict, List, Optional, Protocol
+
+_SRC_DIR = Path(__file__).resolve().parents[3]
+_DEFAULT_SDK_DIR = _SRC_DIR / "sdk"
+_DEFAULT_DB_PATH = _SRC_DIR / "dashboard" / "agentlens_traces.db"
 
 
 @dataclass
@@ -161,3 +167,108 @@ class InMemorySDKAdapter:
     def export_json(self, trace_id: Optional[str] = None) -> str:
         spans = [asdict(s) for s in self.get_spans(trace_id)]
         return json.dumps(spans, indent=2, default=str)
+
+
+class OTelSDKAdapter:
+    """Adapter translating `AgentLensSDKProtocol` calls into OpenTelemetry spans."""
+
+    def __init__(
+        self,
+        service_name: str = "agentlens-langchain",
+        exporter: Optional[str] = None,
+        sdk_path: Optional[str] = None,
+    ) -> None:
+        from opentelemetry import trace
+        from opentelemetry.trace import Status, StatusCode
+
+        sdk_root = Path(sdk_path) if sdk_path else _DEFAULT_SDK_DIR
+        if str(sdk_root) not in sys.path:
+            sys.path.insert(0, str(sdk_root))
+
+        from agentlens import AgentLens, Attrs, SpanKind
+
+        resolved_exporter = exporter or f"sqlite:///{_DEFAULT_DB_PATH}"
+
+        self._trace = trace
+        self._Status = Status
+        self._StatusCode = StatusCode
+        self._Attrs = Attrs
+        self._SpanKind = SpanKind
+        self._sdk = AgentLens(service_name=service_name, exporter=resolved_exporter)
+        self._tracer = self._sdk.provider.get_tracer("agentlens.langchain")
+        self._active_spans: Dict[str, Any] = {}
+        self._span_starts: Dict[str, float] = {}
+
+    def _map_kind(self, kind: str) -> str:
+        mapping = {
+            "agent": self._SpanKind.AGENT_STEP.value,
+            "chain": self._SpanKind.AGENT_STEP.value,
+            "llm": self._SpanKind.LLM.value,
+            "tool": self._SpanKind.TOOL.value,
+            "retriever": self._SpanKind.RETRIEVAL.value,
+        }
+        return mapping.get(kind, self._SpanKind.AGENT_STEP.value)
+
+    def start_trace(
+        self, name: str, attributes: Optional[Dict[str, Any]] = None
+    ) -> str:
+        return uuid.uuid4().hex
+
+    def start_span(
+        self,
+        name: str,
+        kind: str,
+        trace_id: str,
+        parent_span_id: Optional[str] = None,
+        attributes: Optional[Dict[str, Any]] = None,
+    ) -> str:
+        ctx = None
+        if parent_span_id and parent_span_id in self._active_spans:
+            ctx = self._trace.set_span_in_context(self._active_spans[parent_span_id])
+
+        span = self._tracer.start_span(name=name, context=ctx)
+        span.set_attribute(self._Attrs.SPAN_KIND, self._map_kind(kind))
+        span.set_attribute(self._Attrs.RUN_ID, trace_id)
+        for k, v in (attributes or {}).items():
+            if isinstance(v, (str, int, float, bool)):
+                span.set_attribute(k, v)
+
+        span_id = format(span.get_span_context().span_id, "016x")
+        self._active_spans[span_id] = span
+        self._span_starts[span_id] = time.perf_counter()
+        return span_id
+
+    def end_span(
+        self,
+        span_id: str,
+        status: str = "OK",
+        attributes: Optional[Dict[str, Any]] = None,
+        error: Optional[BaseException] = None,
+    ) -> None:
+        span = self._active_spans.pop(span_id, None)
+        t0 = self._span_starts.pop(span_id, None)
+        if span is None:
+            return
+        if t0 is not None:
+            span.set_attribute(
+                self._Attrs.LATENCY_MS, round((time.perf_counter() - t0) * 1000.0, 3)
+            )
+        for k, v in (attributes or {}).items():
+            if isinstance(v, (str, int, float, bool)):
+                span.set_attribute(k, v)
+        if error is not None:
+            span.record_exception(error)
+            span.set_attribute(self._Attrs.ERROR_TYPE, type(error).__name__)
+            span.set_attribute(self._Attrs.ERROR_MESSAGE, str(error))
+            span.set_status(self._Status(self._StatusCode.ERROR, str(error)))
+        else:
+            span.set_status(self._Status(self._StatusCode.OK))
+        span.end()
+
+    def end_trace(
+        self,
+        trace_id: str,
+        status: str = "OK",
+        error: Optional[BaseException] = None,
+    ) -> None:
+        self._sdk.flush()

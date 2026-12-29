@@ -20,6 +20,7 @@ from langchain_core.runnables import RunnableConfig, RunnableLambda
 from src.pipelines.react.instrumentation.langchain_handler import AgentLensCallbackHandler
 from src.pipelines.react.instrumentation.sdk_adapter import InMemorySDKAdapter
 from src.pipelines.react.model_config import get_chat_model
+from src.pipelines.react.samsung_tools import retrieve_samsung_policy
 from src.pipelines.react.tools import lookup_booking, reschedule_flight
 
 SYSTEM_PROMPT = (
@@ -31,6 +32,7 @@ SYSTEM_PROMPT = (
 TOOLS = {
     "lookup_booking": lookup_booking,
     "reschedule_flight": reschedule_flight,
+    "retrieve_samsung_policy": retrieve_samsung_policy,
 }
 
 
@@ -128,15 +130,52 @@ def run_react_pipeline(
 
 
 if __name__ == "__main__":
-    sdk = InMemorySDKAdapter()
-    handler = AgentLensCallbackHandler(sdk=sdk, trace_name="react_airline_support")
-    result = run_react_pipeline(
-        query=(
+    import argparse
+    from src.pipelines.react.instrumentation.sdk_adapter import OTelSDKAdapter
+    from src.pipelines.react.tools import set_failure_mode
+
+    parser = argparse.ArgumentParser(description="Run AgentLens ReAct Pipeline")
+    parser.add_argument("--provider", default="mock", help="mock | gemini | groq | ollama")
+    parser.add_argument("--model", default=None, help="Model name (e.g. gemini-3.5-flash-lite)")
+    parser.add_argument(
+        "--failure-mode",
+        default="success",
+        choices=["success", "invalid_params", "timeout", "retry_then_succeed"],
+        help="Deterministic failure scenario",
+    )
+    parser.add_argument(
+        "--export-db",
+        action="store_true",
+        help="Export spans to the dashboard SQLite database",
+    )
+    parser.add_argument(
+        "--query",
+        default=(
             "I want to reschedule my flight from Chennai to Delhi. "
             "Can you check my booking BK101 and tell me my options?"
         ),
+    )
+    args = parser.parse_args()
+
+    set_failure_mode(args.failure_mode)
+    sdk = OTelSDKAdapter() if args.export_db else InMemorySDKAdapter()
+    handler = AgentLensCallbackHandler(
+        sdk=sdk, trace_name=f"react_{args.provider}_{args.failure_mode}"
+    )
+    llm = (
+        get_chat_model(provider="mock", mock_responses=default_mock_responses())
+        if args.provider == "mock"
+        else get_chat_model(provider=args.provider, model_name=args.model)
+    )
+    result = run_react_pipeline(
+        query=args.query,
+        model=llm,
         callbacks=[handler],
+        max_tool_retries=1 if args.failure_mode == "retry_then_succeed" else 0,
     )
     print("Response:", result["response"])
-    print("\nCaptured Spans:")
-    print(sdk.export_json(handler.last_trace_id))
+    if not args.export_db:
+        print("\nCaptured Spans:")
+        print(sdk.export_json(handler.last_trace_id))
+    else:
+        print("Exported trace to dashboard SQLite database")

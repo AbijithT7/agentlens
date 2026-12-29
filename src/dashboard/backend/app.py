@@ -12,6 +12,7 @@ from flask_cors import CORS
 
 DASHBOARD_DIR = Path(__file__).resolve().parents[1]
 SRC_DIR = Path(__file__).resolve().parents[2]
+REPO_ROOT = SRC_DIR.parent
 SDK_DIR = SRC_DIR / "sdk"
 FRONTEND_DIR = DASHBOARD_DIR / "frontend"
 
@@ -19,6 +20,8 @@ if str(SDK_DIR) not in sys.path:
     sys.path.insert(0, str(SDK_DIR))
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
 
 from agentlens import AgentLens, Attrs  # noqa: E402
 from sdk.demo_pipelines import execute_named_pipeline  # noqa: E402
@@ -269,6 +272,58 @@ def run_demo_pipeline() -> Any:
         return jsonify(result)
     except ValueError as exc:
         return jsonify({"error": str(exc)}), 400
+
+
+@app.post("/api/run_custom")
+def run_custom_prompt() -> Any:
+    body = request.get_json(silent=True) or {}
+    prompt = str(body.get("prompt", "")).strip()
+    if not prompt:
+        return jsonify({"error": "Prompt cannot be empty."}), 400
+    pipeline = str(body.get("pipeline", "rag")).lower()
+    provider = str(body.get("provider", "mock")).lower()
+
+    try:
+        from src.pipelines.rag_tool.rag_tool_agent import (
+            default_rag_mock_responses,
+            run_rag_tool_pipeline,
+        )
+        from src.pipelines.react.instrumentation import instrument_langchain
+        from src.pipelines.react.model_config import get_chat_model
+        from src.pipelines.react.react_agent import (
+            default_mock_responses,
+            run_react_pipeline,
+        )
+
+        handler = instrument_langchain(
+            exporter=f"sqlite:///{DB_PATH}",
+            trace_name=f"custom_{pipeline}_{provider}",
+        )
+        if provider == "mock":
+            mock_resps = (
+                default_rag_mock_responses()
+                if pipeline == "rag"
+                else default_mock_responses()
+            )
+            llm = get_chat_model(provider="mock", mock_responses=mock_resps)
+        else:
+            llm = get_chat_model(provider=provider)
+
+        if pipeline == "rag":
+            out = run_rag_tool_pipeline(query=prompt, model=llm, callbacks=[handler])
+        else:
+            out = run_react_pipeline(query=prompt, model=llm, callbacks=[handler])
+
+        return jsonify(
+            {
+                "response": str(out.get("response", "")),
+                "trace_id": handler.last_trace_id,
+                "pipeline": pipeline,
+                "provider": provider,
+            }
+        )
+    except Exception as exc:
+        return jsonify({"error": str(exc)}), 500
 
 
 _seed_if_empty()

@@ -36,6 +36,7 @@ class AgentLensCallbackHandler(BaseCallbackHandler):
 
         # Maps LangChain run_id (str) -> (trace_id, span_id)
         self._run_spans: Dict[str, tuple[str, str]] = {}
+        self._run_models: Dict[str, str] = {}
         self._root_run_id: Optional[str] = None
         self.last_trace_id: Optional[str] = None
 
@@ -219,6 +220,7 @@ class AgentLensCallbackHandler(BaseCallbackHandler):
         attrs: Dict[str, Any] = {"llm.prompt_count": len(prompts)}
         if model_name:
             attrs["llm.model"] = model_name
+            self._run_models[str(run_id)] = model_name
         self._start_span_for_run(
             run_id, parent_run_id, model_name or "llm_call", "llm", attrs
         )
@@ -236,6 +238,7 @@ class AgentLensCallbackHandler(BaseCallbackHandler):
         attrs: Dict[str, Any] = {"llm.message_batches": len(messages)}
         if model_name:
             attrs["llm.model"] = model_name
+            self._run_models[str(run_id)] = model_name
         self._start_span_for_run(
             run_id, parent_run_id, model_name or "chat_model_call", "llm", attrs
         )
@@ -249,6 +252,20 @@ class AgentLensCallbackHandler(BaseCallbackHandler):
         **kwargs: Any,
     ) -> None:
         attrs: Dict[str, Any] = dict(self._extract_token_usage(response))
+        model_name = self._run_models.pop(str(run_id), None)
+        if (
+            model_name
+            and "llm.input_tokens" in attrs
+            and "llm.output_tokens" in attrs
+        ):
+            try:
+                from agentlens.pricing import compute_llm_cost_usd
+
+                attrs["agentlens.cost.usd"] = compute_llm_cost_usd(
+                    model_name, attrs["llm.input_tokens"], attrs["llm.output_tokens"]
+                )
+            except Exception:
+                pass
         self._end_span_for_run(run_id, status="OK", attributes=attrs)
 
     def on_llm_error(

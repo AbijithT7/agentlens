@@ -71,3 +71,46 @@ def lookup_samsung_device(device_id: str) -> str:
         raise ValueError(f"Samsung device '{device_id}' not found.")
 
     return json.dumps(device)
+
+
+SAMSUNG_POLICY_DOCS: Dict[str, str] = {
+    "DOC-CARE-01": (
+        "Samsung Care+ covers accidental screen damage with a service fee of "
+        "INR 2,500 for Galaxy S-series flagship devices."
+    ),
+    "DOC-ST-02": (
+        "SmartThings TV Offline: Power cycle the TV for 30 seconds, ensure "
+        "2.4GHz/5GHz Wi-Fi is active, and re-add via the SmartThings app."
+    ),
+    "DOC-WARR-03": (
+        "Standard Samsung manufacturer warranty covers hardware defects for "
+        "12 months from purchase; physical damage is excluded."
+    ),
+    "DOC-TRADE-04": (
+        "Samsung Trade-In evaluates Galaxy Watch and phone condition at pickup; "
+        "cracked screens reduce trade-in value by up to 40%."
+    ),
+}
+
+
+@tool
+def retrieve_samsung_policy(query: str) -> str:
+    """Retrieve the most relevant Samsung support policy document for a query."""
+    q_terms = {t.lower().strip("?.,!") for t in query.split() if len(t) > 2}
+    best_id = "DOC-WARR-03"
+    best_score = -1.0
+
+    for doc_id, text in SAMSUNG_POLICY_DOCS.items():
+        d_terms = set(text.lower().split())
+        score = round(len(q_terms & d_terms) / max(len(q_terms), 1), 3)
+        if score > best_score:
+            best_score = score
+            best_id = doc_id
+
+    return json.dumps(
+        {
+            "doc_id": best_id,
+            "relevance_score": best_score,
+            "content": SAMSUNG_POLICY_DOCS[best_id],
+        }
+    )

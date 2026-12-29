@@ -313,3 +313,44 @@ els.runDemoBtn.addEventListener("click", async () => {
 loadRuns().catch((err) => {
   showToast(`Failed to load traces: ${err.message}`);
 });
+
+document.addEventListener("DOMContentLoaded", () => {
+  const btn = document.getElementById("run-custom-btn");
+  const input = document.getElementById("custom-prompt-input");
+  const pipeSel = document.getElementById("custom-pipeline-select");
+  const provSel = document.getElementById("custom-provider-select");
+  const outDiv = document.getElementById("custom-prompt-output");
+  if (!btn || !input) return;
+
+  btn.addEventListener("click", async () => {
+    const prompt = input.value.trim();
+    if (!prompt) {
+      outDiv.textContent = "Please enter a prompt first.";
+      return;
+    }
+    btn.disabled = true;
+    outDiv.textContent = "Running pipeline...";
+    try {
+      const res = await fetch("/api/run_custom", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          prompt,
+          pipeline: pipeSel.value,
+          provider: provSel.value,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        outDiv.textContent = `Error: ${data.error || res.statusText}`;
+      } else {
+        outDiv.textContent = `Answer: ${data.response}`;
+        if (typeof loadRuns === "function") await loadRuns();
+      }
+    } catch (err) {
+      outDiv.textContent = `Request failed: ${err}`;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+});

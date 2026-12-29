@@ -50,12 +50,12 @@ def get_chat_model(
     """Create a chat model from configuration.
 
     Args:
-        provider: "ollama" or "mock". Defaults to AGENTLENS_MODEL_PROVIDER env var
-                  or "ollama".
-        model_name: Model name (e.g., "llama3.2", "qwen2.5:7b"). Defaults to
-                    AGENTLENS_MODEL_NAME env var or "llama3.2".
+        provider: "gemini", "groq", "ollama", or "mock". Defaults to
+                  AGENTLENS_MODEL_PROVIDER env var or "ollama".
+        model_name: Model name (e.g., "gemini-3.5-flash-lite", "qwen/qwen3.8-27b",
+                    "llama3.2"). Defaults to AGENTLENS_MODEL_NAME env var or "llama3.2".
         mock_responses: Pre-scripted AIMessage list when provider == "mock".
-        temperature: Sampling temperature for Ollama models.
+        temperature: Sampling temperature for live models.
     """
     resolved_provider = (
         provider or os.getenv("AGENTLENS_MODEL_PROVIDER", "ollama")
@@ -78,6 +78,23 @@ def get_chat_model(
             temperature=temperature,
         )
 
+    if resolved_provider == "gemini":
+        from langchain_google_genai import ChatGoogleGenerativeAI
+
+        return ChatGoogleGenerativeAI(
+            model=model_name or os.getenv("AGENTLENS_MODEL_NAME", "gemini-3.5-flash-lite"),
+            temperature=temperature,
+        )
+
+    if resolved_provider == "groq":
+        from langchain_groq import ChatGroq
+
+        return ChatGroq(
+            model=model_name or os.getenv("AGENTLENS_MODEL_NAME", "qwen/qwen3.8-27b"),
+            temperature=temperature,
+        )
+
     raise ValueError(
-        f"Unsupported model provider '{resolved_provider}'. Use 'ollama' or 'mock'."
+        f"Unsupported model provider '{resolved_provider}'. "
+        "Use 'gemini', 'groq', 'ollama', or 'mock'."
     )
