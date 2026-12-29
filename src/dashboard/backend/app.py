@@ -23,6 +23,13 @@ if str(SRC_DIR) not in sys.path:
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+try:
+    from dotenv import load_dotenv
+
+    load_dotenv(REPO_ROOT / ".env")
+except ImportError:
+    pass
+
 from agentlens import AgentLens, Attrs  # noqa: E402
 from sdk.demo_pipelines import execute_named_pipeline  # noqa: E402
 

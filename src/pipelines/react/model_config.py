@@ -8,7 +8,15 @@ offline testing without modifying instrumentation.
 from __future__ import annotations
 
 import os
+from pathlib import Path
 from typing import Any, List, Optional
+
+try:
+    from dotenv import load_dotenv
+
+    load_dotenv(Path(__file__).resolve().parents[3] / ".env")
+except ImportError:
+    pass
 
 from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_core.messages import AIMessage, BaseMessage
