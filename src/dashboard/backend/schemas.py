@@ -33,6 +33,17 @@ class RunsListResponse(BaseModel):
     runs: List[RunSummary]
 
 
+class DeleteRunsRequest(BaseModel):
+    run_ids: List[str] = Field(default_factory=list)
+    delete_all: bool = False
+
+
+class DeleteRunsResponse(BaseModel):
+    deleted_runs: int
+    deleted_spans: int
+    run_ids: List[str] = Field(default_factory=list)
+
+
 class TraceSummary(BaseModel):
     trace_id: str
     run_id: str

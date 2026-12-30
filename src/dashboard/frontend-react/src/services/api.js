@@ -19,6 +19,20 @@ export function fetchRuns() {
   return requestJson("/api/runs");
 }
 
+export function deleteRun(runId) {
+  return requestJson(`/api/runs/${encodeURIComponent(runId)}`, {
+    method: "DELETE",
+  });
+}
+
+export function deleteRuns({ runIds = [], deleteAll = false } = {}) {
+  return requestJson("/api/runs/delete", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ run_ids: runIds, delete_all: deleteAll }),
+  });
+}
+
 export function fetchTracesForRun(runId) {
   return requestJson(`/api/runs/${encodeURIComponent(runId)}/traces`);
 }

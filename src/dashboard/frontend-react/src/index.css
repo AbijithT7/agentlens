@@ -30,6 +30,13 @@ button:disabled { cursor:wait; opacity:.6 }
 :focus-visible { outline:3px solid #7baaff; outline-offset:1px }
 .primary { background:var(--blue); border-color:var(--blue); color:white; padding-inline:24px }
 .primary:hover { background:#1248ad }
+.danger { color:#b62d3f; border-color:#e8b8bf }
+.danger:hover { background:#fff1f1 }
+.danger-link { border:0; background:none; padding:2px 4px; color:#b62d3f; font-size:13px }
+.danger-link:hover { background:#fff1f1; text-decoration:underline }
+.check-cell { width:44px; text-align:center }
+.check-cell input { width:16px; height:16px; margin:0; cursor:pointer; accent-color:var(--blue) }
+.actions-cell { width:84px }
 .link { border:0; background:none; padding:0; text-align:left; overflow-wrap:anywhere }
 .row { justify-content:space-between; gap:12px; flex-wrap:wrap }
 .heading { margin:34px 0 22px }
@@ -105,6 +112,8 @@ img { display:block; width:100% }
   td:first-child { font-weight:600; padding-bottom:8px }
   td[data-label] { display:grid; grid-template-columns:1fr 1fr; gap:4px; text-align:right }
   td[data-label]::before { content:attr(data-label); color:var(--muted); text-align:left }
+  .check-cell,.actions-cell { width:auto; text-align:right }
+  .check-cell input { justify-self:end }
   .track { grid-column:2 }
   .status { justify-content:end }
   .inspector:first-child { font-weight:400; padding-block:16px }

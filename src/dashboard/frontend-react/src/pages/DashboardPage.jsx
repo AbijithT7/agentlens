@@ -52,8 +52,8 @@ export default function DashboardPage() {
         {["overview","traces"].includes(page) && <button onClick={refresh}>Refresh</button>}
       </div>
       <div hidden={page !== "run"}><CustomPromptPanel inspect={inspect} refresh={refresh}/></div>
-      {page === "overview" && (message || <OverviewStats runs={data.runs} inspect={inspect}/>)}
-      {page === "traces" && (message || <RunsExplorer runs={data.runs} selection={selection} select={select}/>)}
+      {page === "overview" && (message || <OverviewStats runs={data.runs} inspect={inspect} refresh={refresh}/>)}
+      {page === "traces" && (message || <RunsExplorer runs={data.runs} selection={selection} select={select} refresh={refresh}/>)}
       {page === "evaluation" && <AnalyticsSummary runs={data?.runs} message={message}/>}
     </main>
   </>;

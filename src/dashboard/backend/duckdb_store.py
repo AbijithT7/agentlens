@@ -191,6 +191,61 @@ class DuckDBTraceStore:
             )
         return runs
 
+    def delete_runs(
+        self,
+        run_ids: Optional[List[str]] = None,
+        delete_all: bool = False,
+    ) -> Dict[str, Any]:
+        """Delete all recorded runs or a specific set of run_ids from live DuckDB."""
+        conn, lock = get_duckdb_connection(self.db_path)
+        if delete_all:
+            with lock:
+                rows = conn.execute("SELECT DISTINCT run_id FROM spans").fetchall()
+                existing_ids = [str(r[0]) for r in rows]
+                cnt_row = conn.execute("SELECT COUNT(*) FROM spans").fetchone()
+                deleted_spans = int(cnt_row[0]) if cnt_row else 0
+                if deleted_spans > 0:
+                    conn.execute("DELETE FROM spans")
+            return {
+                "deleted_runs": len(existing_ids),
+                "deleted_spans": deleted_spans,
+                "run_ids": existing_ids,
+            }
+
+        clean_ids = list(dict.fromkeys(rid.strip() for rid in (run_ids or []) if rid and rid.strip()))
+        if not clean_ids:
+            raise ValueError("Provide at least one run_id or set delete_all=True.")
+
+        placeholders = ", ".join(["?"] * len(clean_ids))
+        with lock:
+            rows = conn.execute(
+                f"SELECT DISTINCT run_id FROM spans WHERE run_id IN ({placeholders})",
+                clean_ids,
+            ).fetchall()
+            found_ids = [str(r[0]) for r in rows]
+            cnt_row = conn.execute(
+                f"SELECT COUNT(*) FROM spans WHERE run_id IN ({placeholders})",
+                clean_ids,
+            ).fetchone()
+            deleted_spans = int(cnt_row[0]) if cnt_row else 0
+            if deleted_spans > 0:
+                conn.execute(
+                    f"DELETE FROM spans WHERE run_id IN ({placeholders})",
+                    clean_ids,
+                )
+        return {
+            "deleted_runs": len(found_ids),
+            "deleted_spans": deleted_spans,
+            "run_ids": found_ids,
+        }
+
+    def delete_run(self, run_id: str) -> Dict[str, Any]:
+        """Delete a single run_id and all of its spans from live DuckDB."""
+        result = self.delete_runs(run_ids=[run_id], delete_all=False)
+        if result["deleted_spans"] == 0:
+            raise LookupError(f"Run '{run_id}' not found.")
+        return result
+
     def list_traces_for_run(self, run_id: str) -> List[Dict[str, Any]]:
         rows = self._query_dicts(
             """

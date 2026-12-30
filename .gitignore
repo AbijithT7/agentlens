@@ -41,6 +41,11 @@ database/agentlens_traces.duckdb*
 # Local archive (legacy Review 2 data, old PPTXs & nested git backup)
 archive/
 
-# Node / React frontend build artifacts
+# Local reports and presentation slides (kept locally, not pushed to GitHub)
+reports/
+presentation/
+
+# Node / React frontend build & cache artifacts
 node_modules/
+.vite/
 src/dashboard/frontend-react/dist/

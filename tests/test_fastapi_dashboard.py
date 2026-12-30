@@ -304,3 +304,49 @@ def test_custom_live_gemini_and_groq_via_fastapi(tmp_path: Path) -> None:
         assert {"llm", "tool"}.issubset(q_kinds)
     finally:
         close_duckdb_connection(live_db)
+
+
+def test_delete_single_bulk_and_all_runs(tmp_path: Path) -> None:
+    client, live_db = _make_client(tmp_path, seed=False)
+    try:
+        # Create 3 distinct runs
+        client.post("/api/demo/run", json={"pipeline": "react", "run_id": "run-del-1", "session_id": "s1"})
+        client.post("/api/demo/run", json={"pipeline": "rag", "run_id": "run-del-2", "session_id": "s2"})
+        client.post("/api/demo/run", json={"pipeline": "failure", "run_id": "run-del-3", "session_id": "s3"})
+
+        assert len(client.get("/api/runs").json()["runs"]) == 3
+
+        # 1. Delete one by one
+        res_one = client.delete("/api/runs/run-del-1")
+        assert res_one.status_code == 200
+        assert res_one.json()["deleted_runs"] == 1
+        assert res_one.json()["deleted_spans"] > 0
+        remaining = {r["run_id"] for r in client.get("/api/runs").json()["runs"]}
+        assert remaining == {"run-del-2", "run-del-3"}
+
+        # Missing run returns 404
+        assert client.delete("/api/runs/nonexistent-run").status_code == 404
+
+        # Empty bulk delete returns 400
+        assert client.post("/api/runs/delete", json={"run_ids": [], "delete_all": False}).status_code == 400
+
+        # 2. Bulk delete selected runs
+        res_bulk = client.post("/api/runs/delete", json={"run_ids": ["run-del-2"]})
+        assert res_bulk.status_code == 200
+        assert res_bulk.json()["deleted_runs"] == 1
+        remaining = {r["run_id"] for r in client.get("/api/runs").json()["runs"]}
+        assert remaining == {"run-del-3"}
+
+        # 3. Delete all remaining runs
+        res_all = client.post("/api/runs/delete", json={"delete_all": True})
+        assert res_all.status_code == 200
+        assert res_all.json()["deleted_runs"] == 1
+        assert client.get("/api/runs").json()["runs"] == []
+
+        # Deleting all when already empty succeeds cleanly with 0 deleted
+        res_empty = client.delete("/api/runs?all=true")
+        assert res_empty.status_code == 200
+        assert res_empty.json()["deleted_runs"] == 0
+        assert res_empty.json()["deleted_spans"] == 0
+    finally:
+        close_duckdb_connection(live_db)

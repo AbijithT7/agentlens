@@ -60,8 +60,6 @@ AgentLens/
 │   ├── graphs/                   # 6 evaluation PNG charts (ROC, PR, Accuracy@0.60, Latency, Reliability, Cost)
 │   ├── reports/                  # Numerical metrics provenance audit
 │   └── results/                  # CSV outputs from evaluation scripts & SQL queries (q1–q6)
-├── presentation/                 # Final 16-slide Samsung PRISM deck & HD graph assets
-├── reports/                      # Project audits, FastAPI/React status, Gemini/Groq & cleanup reports
 ├── src/
 │   ├── collector/                # OTel Collector YAML verification loader
 │   ├── dashboard/                # FastAPI + DuckDB backend, React+Vite UI & legacy Flask backup

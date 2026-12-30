@@ -38,6 +38,8 @@ from src.dashboard.backend.duckdb_store import (  # noqa: E402
 from src.dashboard.backend.schemas import (  # noqa: E402
     CustomRunRequest,
     CustomRunResponse,
+    DeleteRunsRequest,
+    DeleteRunsResponse,
     DemoRunRequest,
     DemoRunResponse,
     EvalAnalyticsResponse,
@@ -107,6 +109,31 @@ def create_app(
     @api.get("/api/runs", response_model=RunsListResponse)
     def list_runs() -> RunsListResponse:
         return RunsListResponse(runs=get_store().list_runs())
+
+    @api.delete("/api/runs", response_model=DeleteRunsResponse)
+    def delete_all_runs(all: bool = Query(default=False)) -> DeleteRunsResponse:
+        if not all:
+            raise HTTPException(
+                status_code=400,
+                detail="Pass ?all=true to delete all runs, or use POST /api/runs/delete.",
+            )
+        return DeleteRunsResponse(**get_store().delete_runs(delete_all=True))
+
+    @api.post("/api/runs/delete", response_model=DeleteRunsResponse)
+    def delete_runs_bulk(body: DeleteRunsRequest) -> DeleteRunsResponse:
+        try:
+            return DeleteRunsResponse(
+                **get_store().delete_runs(run_ids=body.run_ids, delete_all=body.delete_all)
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    @api.delete("/api/runs/{run_id}", response_model=DeleteRunsResponse)
+    def delete_single_run(run_id: str) -> DeleteRunsResponse:
+        try:
+            return DeleteRunsResponse(**get_store().delete_run(run_id))
+        except LookupError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
 
     @api.get("/api/runs/{run_id}/traces", response_model=RunTracesResponse)
     def list_traces_for_run(run_id: str) -> RunTracesResponse:
